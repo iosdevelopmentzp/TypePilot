@@ -108,4 +108,44 @@ class AppViewModel: ObservableObject {
         
         isProcessing = false
     }
+    
+    func transformWithText(text: String, type: TransformationType) async {
+        print("🔄 AppViewModel: transformWithText() called for \(type.rawValue)")
+        guard !isProcessing else {
+            print("⏸️  AppViewModel: Already processing, skipping")
+            return
+        }
+        
+        isProcessing = true
+        lastError = nil
+        statusMessage = "Processing..."
+        print("⚙️  AppViewModel: Starting transformation with provided text...")
+        
+        do {
+            // Transform the provided text (no need to get selection)
+            let transformedText = try await llmService.transform(text: text, type: type)
+            
+            lastTransformation = TextTransformation(
+                originalText: text,
+                transformedText: transformedText,
+                type: type,
+                timestamp: Date()
+            )
+            
+            statusMessage = "Completed: \(type.rawValue)"
+            print("✅ AppViewModel: Transformation completed successfully")
+            
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in
+                if self?.statusMessage == "Completed: \(type.rawValue)" {
+                    self?.statusMessage = "Ready"
+                }
+            }
+        } catch {
+            lastError = error.localizedDescription
+            statusMessage = "Error"
+            print("❌ AppViewModel: Transformation error: \(error)")
+        }
+        
+        isProcessing = false
+    }
 }
