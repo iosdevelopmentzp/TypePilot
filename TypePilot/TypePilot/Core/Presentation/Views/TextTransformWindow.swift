@@ -12,6 +12,15 @@ struct TextTransformWindow: View {
     @State private var inputText: String = ""
     @State private var outputText: String = ""
     
+    // Light color palette
+    private let backgroundColor = Color(red: 0.98, green: 0.98, blue: 1.0) // Very light blue-white
+    private let cardBackground = Color.white
+    private let primaryAccent = Color(red: 0.2, green: 0.5, blue: 0.9) // Nice blue
+    private let buttonBackground = Color(red: 0.95, green: 0.97, blue: 1.0) // Light blue tint
+    private let buttonActiveBackground = Color(red: 0.85, green: 0.92, blue: 1.0) // Lighter blue
+    private let borderColor = Color.gray.opacity(0.2)
+    private let textColor = Color(red: 0.2, green: 0.2, blue: 0.2) // Dark gray text
+    
     var body: some View {
         VStack(spacing: 12) {
             // Header
@@ -34,6 +43,7 @@ struct TextTransformWindow: View {
         .padding(EdgeInsets(top: 8, leading: 16, bottom: 16, trailing: 16))
         .frame(width: 500, height: 600)
         .fixedSize()
+        .background(backgroundColor)
         .onAppear {
             // Check Ollama status first
             Task {
@@ -58,13 +68,14 @@ struct TextTransformWindow: View {
     
     private var headerSection: some View {
         HStack {
-            Image(systemName: "text.bubble")
+            Image(systemName: "text.bubble.fill")
                 .font(.title2)
-                .foregroundColor(.blue)
+                .foregroundColor(primaryAccent)
             
             Text("TypePilot")
                 .font(.title2)
                 .fontWeight(.bold)
+                .foregroundColor(textColor)
             
             Spacer()
             
@@ -74,10 +85,14 @@ struct TextTransformWindow: View {
                     .fill(viewModel.isOllamaAvailable ? Color.green : Color.red)
                     .frame(width: 8, height: 8)
                 
-                Text(viewModel.isOllamaAvailable ? "Ready" : "Ollama Offline")
+                Text(viewModel.isOllamaAvailable ? "Ready" : "Offline")
                     .font(.caption)
                     .foregroundColor(.secondary)
             }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(cardBackground)
+            .cornerRadius(12)
         }
     }
     
@@ -87,6 +102,7 @@ struct TextTransformWindow: View {
                 Text("Input Text")
                     .font(.caption)
                     .fontWeight(.semibold)
+                    .foregroundColor(textColor)
                 
                 Spacer()
                 
@@ -96,6 +112,7 @@ struct TextTransformWindow: View {
                         Text("Paste")
                     }
                     .font(.caption2)
+                    .foregroundColor(primaryAccent)
                 }
                 .buttonStyle(.borderless)
                 
@@ -105,15 +122,23 @@ struct TextTransformWindow: View {
                         Text("Clear")
                     }
                     .font(.caption2)
+                    .foregroundColor(.red)
                 }
                 .buttonStyle(.borderless)
             }
             
             TextEditor(text: $inputText)
                 .font(.system(size: 13))
+                .foregroundColor(textColor)
                 .frame(height: 100)
-                .border(Color.gray.opacity(0.3), width: 1)
-                .cornerRadius(4)
+                .padding(8)
+                .background(cardBackground)
+                .cornerRadius(8)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 8)
+                        .stroke(borderColor, lineWidth: 1)
+                )
+                .shadow(color: Color.black.opacity(0.05), radius: 2, x: 0, y: 1)
         }
     }
     
@@ -121,7 +146,8 @@ struct TextTransformWindow: View {
         VStack(spacing: 6) {
             Text("Transformations")
                 .font(.caption2)
-                .foregroundColor(.secondary)
+                .fontWeight(.medium)
+                .foregroundColor(textColor.opacity(0.7))
             
             LazyVGrid(columns: [
                 GridItem(.flexible()),
@@ -136,16 +162,23 @@ struct TextTransformWindow: View {
                         VStack(spacing: 2) {
                             Image(systemName: iconForType(type))
                                 .font(.system(size: 14))
+                                .foregroundColor(inputText.isEmpty || viewModel.isProcessing || !viewModel.isOllamaAvailable ? .gray : primaryAccent)
                             Text(type.rawValue)
                                 .font(.system(size: 10))
                                 .lineLimit(2)
                                 .multilineTextAlignment(.center)
                                 .minimumScaleFactor(0.7)
+                                .foregroundColor(inputText.isEmpty || viewModel.isProcessing || !viewModel.isOllamaAvailable ? .gray : textColor)
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 6)
-                        .background(Color.blue.opacity(0.1))
-                        .cornerRadius(5)
+                        .background(inputText.isEmpty || viewModel.isProcessing || !viewModel.isOllamaAvailable ? Color.gray.opacity(0.1) : buttonBackground)
+                        .cornerRadius(8)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 8)
+                                .stroke(inputText.isEmpty || viewModel.isProcessing || !viewModel.isOllamaAvailable ? Color.clear : borderColor, lineWidth: 1)
+                        )
+                        .shadow(color: Color.black.opacity(0.03), radius: 1, x: 0, y: 1)
                     }
                     .buttonStyle(.plain)
                     .disabled(viewModel.isProcessing || !viewModel.isOllamaAvailable || inputText.isEmpty)
@@ -160,6 +193,7 @@ struct TextTransformWindow: View {
                 Text("Output")
                     .font(.caption)
                     .fontWeight(.semibold)
+                    .foregroundColor(textColor)
                 
                 Spacer()
                 
@@ -169,7 +203,7 @@ struct TextTransformWindow: View {
                             .scaleEffect(0.6)
                         Text("Processing...")
                             .font(.caption2)
-                            .foregroundColor(.secondary)
+                            .foregroundColor(primaryAccent)
                     }
                 }
                 
@@ -180,6 +214,7 @@ struct TextTransformWindow: View {
                             Text("Copy")
                         }
                         .font(.caption2)
+                        .foregroundColor(primaryAccent)
                     }
                     .buttonStyle(.borderless)
                     
@@ -189,6 +224,7 @@ struct TextTransformWindow: View {
                             Text("To Input")
                         }
                         .font(.caption2)
+                        .foregroundColor(primaryAccent)
                     }
                     .buttonStyle(.borderless)
                 }
@@ -201,19 +237,24 @@ struct TextTransformWindow: View {
                     .padding(6)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(Color.red.opacity(0.1))
-                    .cornerRadius(4)
+                    .cornerRadius(6)
             }
             
             ScrollView {
                 Text(outputText.isEmpty ? "Transformed text will appear here" : outputText)
                     .font(.system(size: 13))
-                    .foregroundColor(outputText.isEmpty ? .secondary : .primary)
+                    .foregroundColor(outputText.isEmpty ? .secondary : textColor)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(8)
             }
             .frame(height: 100)
-            .border(Color.gray.opacity(0.3), width: 1)
-            .cornerRadius(4)
+            .background(cardBackground)
+            .cornerRadius(8)
+            .overlay(
+                RoundedRectangle(cornerRadius: 8)
+                    .stroke(borderColor, lineWidth: 1)
+            )
+            .shadow(color: Color.black.opacity(0.05), radius: 2, x: 0, y: 1)
         }
     }
     
