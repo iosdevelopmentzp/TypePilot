@@ -13,10 +13,11 @@ class DIContainer {
     private init() {}
     
     lazy var llmService: ILLMService = {
-        // Using real Ollama service
-        OllamaService()
+        // Using real Ollama service with Llama 3.1 8B (high quality)
+        OllamaService(model: "llama3.1:8b")
         
         // For testing without Ollama, use MockLLMService() instead
+        // For faster but lower quality, use: OllamaService(model: "llama3.2:1b")
     }()
     
     lazy var textService: ITextService = {

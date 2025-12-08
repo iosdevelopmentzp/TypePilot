@@ -18,17 +18,17 @@ enum TransformationType: String, CaseIterable {
     var prompt: String {
         switch self {
         case .rephrase:
-            return "Rephrase the following text while keeping the same meaning:"
+            return "Task: Rephrase the text below in a different way. Keep the same meaning and tone. Do not answer questions, just rephrase.\n\nText to rephrase:"
         case .formal:
-            return "Rewrite the following text in a more formal and professional tone:"
+            return "Task: Rewrite the text below in a formal and professional tone. Do not answer or explain, just rewrite.\n\nText to rewrite:"
         case .casual:
-            return "Rewrite the following text in a more casual and friendly tone:"
+            return "Task: Rewrite the text below in a casual and friendly tone. Do not answer or explain, just rewrite.\n\nText to rewrite:"
         case .shorter:
-            return "Make the following text shorter and more concise:"
+            return "Task: Make the text below shorter and more concise. Keep the same meaning.\n\nText to shorten:"
         case .longer:
-            return "Expand the following text with more details:"
+            return "Task: Expand the text below with more details. Keep the same meaning and tone.\n\nText to expand:"
         case .fix:
-            return "Fix grammar and spelling in the following text:"
+            return "Task: Fix all grammar and spelling mistakes in the text below. Do not change the meaning or tone.\n\nText to fix:"
         }
     }
 }
