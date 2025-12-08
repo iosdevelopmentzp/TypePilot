@@ -128,7 +128,7 @@ struct TextTransformWindow: View {
             }
             
             TextEditor(text: $inputText)
-                .font(.system(size: 13))
+                .font(.system(size: 14))
                 .foregroundColor(textColor)
                 .frame(height: 100)
                 .padding(8)
@@ -242,7 +242,7 @@ struct TextTransformWindow: View {
             
             ScrollView {
                 Text(outputText.isEmpty ? "Transformed text will appear here" : outputText)
-                    .font(.system(size: 13))
+                    .font(.system(size: 14))
                     .foregroundColor(outputText.isEmpty ? .secondary : textColor)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(8)
