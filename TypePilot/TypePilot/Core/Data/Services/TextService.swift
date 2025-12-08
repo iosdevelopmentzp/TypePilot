@@ -21,22 +21,29 @@ class TextService: ITextService {
     }
     
     func getSelectedText() async throws -> String {
+        print("📋 TextService: Getting selected text via clipboard method...")
+        
         guard accessibilityManager.checkAccessibilityPermission() else {
+            print("❌ TextService: No accessibility permission")
             throw TextServiceError.accessibilityPermissionDenied
         }
         
-        if let selectedText = accessibilityManager.getSelectedText(), !selectedText.isEmpty {
-            return selectedText
-        }
-        
+        // Save current clipboard
         let previousClipboard = pasteboard.string(forType: .string)
+        print("💾 TextService: Saved clipboard, length: \(previousClipboard?.count ?? 0)")
         
+        // Simulate Cmd+C to copy selection
+        print("⌨️  TextService: Simulating Cmd+C...")
         accessibilityManager.simulateCopy()
         
+        // Wait for clipboard to update
         try await Task.sleep(nanoseconds: 200_000_000)
         
+        // Read from clipboard
         guard let copiedText = pasteboard.string(forType: .string),
               !copiedText.isEmpty else {
+            print("❌ TextService: Clipboard empty after copy")
+            // Restore clipboard
             if let previous = previousClipboard {
                 pasteboard.clearContents()
                 pasteboard.setString(previous, forType: .string)
@@ -44,11 +51,16 @@ class TextService: ITextService {
             throw TextServiceError.noTextSelected
         }
         
-        if copiedText != previousClipboard {
-            return copiedText
+        print("✅ TextService: Got text from clipboard, length: \(copiedText.count)")
+        
+        // Check if clipboard actually changed (new text was copied)
+        if copiedText == previousClipboard {
+            print("⚠️  TextService: Clipboard didn't change - no new selection")
+            throw TextServiceError.noTextSelected
         }
         
-        throw TextServiceError.noTextSelected
+        print("📄 TextService: Successfully retrieved selected text")
+        return copiedText
     }
     
     func replaceSelectedText(with text: String) async throws {
