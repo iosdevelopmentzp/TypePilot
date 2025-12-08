@@ -32,6 +32,9 @@ class TextService: ITextService {
         let previousClipboard = pasteboard.string(forType: .string)
         print("💾 TextService: Saved clipboard, length: \(previousClipboard?.count ?? 0)")
         
+        // Clear clipboard first to ensure we can detect new copy
+        pasteboard.clearContents()
+        
         // Simulate Cmd+C to copy selection
         print("⌨️  TextService: Simulating Cmd+C...")
         accessibilityManager.simulateCopy()
@@ -42,24 +45,20 @@ class TextService: ITextService {
         // Read from clipboard
         guard let copiedText = pasteboard.string(forType: .string),
               !copiedText.isEmpty else {
-            print("❌ TextService: Clipboard empty after copy")
+            print("❌ TextService: Clipboard empty after copy - no text selected")
             // Restore clipboard
             if let previous = previousClipboard {
                 pasteboard.clearContents()
                 pasteboard.setString(previous, forType: .string)
+                print("🔄 TextService: Restored previous clipboard")
             }
             throw TextServiceError.noTextSelected
         }
         
         print("✅ TextService: Got text from clipboard, length: \(copiedText.count)")
-        
-        // Check if clipboard actually changed (new text was copied)
-        if copiedText == previousClipboard {
-            print("⚠️  TextService: Clipboard didn't change - no new selection")
-            throw TextServiceError.noTextSelected
-        }
-        
         print("📄 TextService: Successfully retrieved selected text")
+        
+        // Don't restore clipboard yet - we might need the text for replacement
         return copiedText
     }
     
