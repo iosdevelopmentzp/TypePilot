@@ -34,8 +34,6 @@ struct TextTransformWindow: View {
         .padding(EdgeInsets(top: 8, leading: 16, bottom: 16, trailing: 16))
         .frame(width: 500, height: 600)
         .fixedSize()
-        .background(Color(NSColor.windowBackgroundColor))
-        .preferredColorScheme(.light)
         .onAppear {
             // Check Ollama status first
             Task {
@@ -67,7 +65,6 @@ struct TextTransformWindow: View {
             Text("TypePilot")
                 .font(.title2)
                 .fontWeight(.bold)
-                .foregroundColor(.primary)
             
             Spacer()
             
@@ -117,8 +114,6 @@ struct TextTransformWindow: View {
                 .frame(height: 100)
                 .border(Color.gray.opacity(0.3), width: 1)
                 .cornerRadius(4)
-                .scrollContentBackground(.hidden)
-                .background(Color.white)
         }
     }
     
@@ -149,7 +144,7 @@ struct TextTransformWindow: View {
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 6)
-                        .background(inputText.isEmpty || viewModel.isProcessing || !viewModel.isOllamaAvailable ? Color.gray.opacity(0.1) : Color.blue.opacity(0.08))
+                        .background(Color.blue.opacity(0.1))
                         .cornerRadius(5)
                     }
                     .buttonStyle(.plain)
@@ -217,7 +212,6 @@ struct TextTransformWindow: View {
                     .padding(8)
             }
             .frame(height: 100)
-            .background(Color.white)
             .border(Color.gray.opacity(0.3), width: 1)
             .cornerRadius(4)
         }
