@@ -13,7 +13,7 @@ struct TextTransformWindow: View {
     @State private var outputText: String = ""
     
     var body: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: 12) {
             // Header
             headerSection
             
@@ -31,8 +31,9 @@ struct TextTransformWindow: View {
             // Bottom Actions
             bottomActions
         }
-        .padding(20)
-        .frame(width: 600, height: 550)
+        .padding(16)
+        .frame(width: 500, height: 600)
+        .fixedSize()
         .onAppear {
             // Capture selected text when window opens
             Task {
@@ -76,66 +77,69 @@ struct TextTransformWindow: View {
     }
     
     private var inputSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text("Input Text")
-                    .font(.headline)
+                    .font(.caption)
+                    .fontWeight(.semibold)
                 
                 Spacer()
                 
                 Button(action: loadClipboardText) {
-                    HStack(spacing: 4) {
+                    HStack(spacing: 3) {
                         Image(systemName: "doc.on.clipboard")
-                        Text("Paste from Clipboard")
+                        Text("Paste")
                     }
-                    .font(.caption)
+                    .font(.caption2)
                 }
                 .buttonStyle(.borderless)
                 
                 Button(action: clearInput) {
-                    HStack(spacing: 4) {
+                    HStack(spacing: 3) {
                         Image(systemName: "trash")
                         Text("Clear")
                     }
-                    .font(.caption)
+                    .font(.caption2)
                 }
                 .buttonStyle(.borderless)
             }
             
             TextEditor(text: $inputText)
-                .font(.body)
-                .frame(height: 120)
+                .font(.system(size: 13))
+                .frame(height: 100)
                 .border(Color.gray.opacity(0.3), width: 1)
                 .cornerRadius(4)
         }
     }
     
     private var transformButtons: some View {
-        VStack(spacing: 12) {
-            Text("Select Transformation")
-                .font(.subheadline)
+        VStack(spacing: 8) {
+            Text("Transformations")
+                .font(.caption2)
                 .foregroundColor(.secondary)
             
             LazyVGrid(columns: [
                 GridItem(.flexible()),
                 GridItem(.flexible()),
                 GridItem(.flexible())
-            ], spacing: 12) {
+            ], spacing: 8) {
                 ForEach(TransformationType.allCases, id: \.self) { type in
                     Button(action: {
                         transformText(type: type)
                     }) {
-                        VStack(spacing: 4) {
+                        VStack(spacing: 3) {
                             Image(systemName: iconForType(type))
-                                .font(.title3)
+                                .font(.system(size: 16))
                             Text(type.rawValue)
-                                .font(.caption)
+                                .font(.caption2)
+                                .lineLimit(2)
                                 .multilineTextAlignment(.center)
+                                .minimumScaleFactor(0.8)
                         }
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 12)
+                        .padding(.vertical, 8)
                         .background(Color.blue.opacity(0.1))
-                        .cornerRadius(8)
+                        .cornerRadius(6)
                     }
                     .buttonStyle(.plain)
                     .disabled(viewModel.isProcessing || !viewModel.isOllamaAvailable || inputText.isEmpty)
@@ -145,39 +149,40 @@ struct TextTransformWindow: View {
     }
     
     private var outputSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text("Output")
-                    .font(.headline)
+                    .font(.caption)
+                    .fontWeight(.semibold)
                 
                 Spacer()
                 
                 if viewModel.isProcessing {
-                    HStack(spacing: 6) {
+                    HStack(spacing: 4) {
                         ProgressView()
-                            .scaleEffect(0.7)
+                            .scaleEffect(0.6)
                         Text("Processing...")
-                            .font(.caption)
+                            .font(.caption2)
                             .foregroundColor(.secondary)
                     }
                 }
                 
                 if !outputText.isEmpty {
                     Button(action: copyOutput) {
-                        HStack(spacing: 4) {
+                        HStack(spacing: 3) {
                             Image(systemName: "doc.on.doc")
                             Text("Copy")
                         }
-                        .font(.caption)
+                        .font(.caption2)
                     }
                     .buttonStyle(.borderless)
                     
                     Button(action: moveOutputToInput) {
-                        HStack(spacing: 4) {
+                        HStack(spacing: 3) {
                             Image(systemName: "arrow.up.circle")
-                            Text("Use as Input")
+                            Text("To Input")
                         }
-                        .font(.caption)
+                        .font(.caption2)
                     }
                     .buttonStyle(.borderless)
                 }
@@ -185,29 +190,24 @@ struct TextTransformWindow: View {
             
             if let error = viewModel.lastError {
                 Text(error)
-                    .font(.caption)
+                    .font(.caption2)
                     .foregroundColor(.red)
-                    .padding(8)
+                    .padding(6)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(Color.red.opacity(0.1))
                     .cornerRadius(4)
             }
             
-            TextEditor(text: .constant(outputText))
-                .font(.body)
-                .frame(height: 120)
-                .border(Color.gray.opacity(0.3), width: 1)
-                .cornerRadius(4)
-                .opacity(outputText.isEmpty ? 0.5 : 1.0)
-                .overlay(
-                    Group {
-                        if outputText.isEmpty && !viewModel.isProcessing {
-                            Text("Transformed text will appear here")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                        }
-                    }
-                )
+            ScrollView {
+                Text(outputText.isEmpty ? "Transformed text will appear here" : outputText)
+                    .font(.system(size: 13))
+                    .foregroundColor(outputText.isEmpty ? .secondary : .primary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(8)
+            }
+            .frame(height: 100)
+            .border(Color.gray.opacity(0.3), width: 1)
+            .cornerRadius(4)
         }
     }
     
