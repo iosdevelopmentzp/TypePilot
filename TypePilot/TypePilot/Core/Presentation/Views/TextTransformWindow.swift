@@ -118,7 +118,7 @@ struct TextTransformWindow: View {
     }
     
     private var transformButtons: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 6) {
             Text("Transformations")
                 .font(.caption2)
                 .foregroundColor(.secondary)
@@ -126,25 +126,26 @@ struct TextTransformWindow: View {
             LazyVGrid(columns: [
                 GridItem(.flexible()),
                 GridItem(.flexible()),
+                GridItem(.flexible()),
                 GridItem(.flexible())
-            ], spacing: 8) {
+            ], spacing: 6) {
                 ForEach(TransformationType.allCases, id: \.self) { type in
                     Button(action: {
                         transformText(type: type)
                     }) {
-                        VStack(spacing: 3) {
+                        VStack(spacing: 2) {
                             Image(systemName: iconForType(type))
-                                .font(.system(size: 16))
+                                .font(.system(size: 14))
                             Text(type.rawValue)
-                                .font(.caption2)
+                                .font(.system(size: 10))
                                 .lineLimit(2)
                                 .multilineTextAlignment(.center)
-                                .minimumScaleFactor(0.8)
+                                .minimumScaleFactor(0.7)
                         }
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 8)
+                        .padding(.vertical, 6)
                         .background(Color.blue.opacity(0.1))
-                        .cornerRadius(6)
+                        .cornerRadius(5)
                     }
                     .buttonStyle(.plain)
                     .disabled(viewModel.isProcessing || !viewModel.isOllamaAvailable || inputText.isEmpty)
@@ -291,6 +292,10 @@ struct TextTransformWindow: View {
             return "arrow.up.left.and.arrow.down.right"
         case .fix:
             return "checkmark.circle"
+        case .translateToEnglish:
+            return "character.cursor.ibeam"
+        case .translateToRussian:
+            return "character.textbox"
         }
     }
 }

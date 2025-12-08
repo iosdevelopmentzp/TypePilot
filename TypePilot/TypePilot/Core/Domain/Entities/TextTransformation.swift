@@ -14,6 +14,8 @@ enum TransformationType: String, CaseIterable {
     case shorter = "Make Shorter"
     case longer = "Make Longer"
     case fix = "Fix Grammar"
+    case translateToEnglish = "RU → EN"
+    case translateToRussian = "EN → RU"
     
     var prompt: String {
         switch self {
@@ -29,6 +31,10 @@ enum TransformationType: String, CaseIterable {
             return "Task: Expand the text below with more details. Keep the same meaning and tone.\n\nText to expand:"
         case .fix:
             return "Task: Fix all grammar and spelling mistakes in the text below. Do not change the meaning or tone.\n\nText to fix:"
+        case .translateToEnglish:
+            return "Task: Translate the following Russian text to English. Provide only the English translation, nothing else.\n\nRussian text:"
+        case .translateToRussian:
+            return "Task: Translate the following English text to Russian. Provide only the Russian translation, nothing else.\n\nEnglish text:"
         }
     }
 }

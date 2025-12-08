@@ -28,6 +28,10 @@ class MockLLMService: ILLMService {
             return "LONGER VERSION: \(text) with more details"
         case .fix:
             return "FIXED: \(text)"
+        case .translateToEnglish:
+            return "TRANSLATED TO EN: \(text)"
+        case .translateToRussian:
+            return "TRANSLATED TO RU: \(text)"
         }
     }
 }
