@@ -34,7 +34,19 @@ struct TextTransformWindow: View {
         .padding(20)
         .frame(width: 600, height: 550)
         .onAppear {
-            loadClipboardText()
+            // Capture selected text when window opens
+            Task {
+                await viewModel.captureSelectedText()
+                
+                // Use cached text if available
+                if let cached = viewModel.getCachedText() {
+                    inputText = cached
+                    print("📋 Pre-filled with selected text: \(cached.count) chars")
+                } else {
+                    // Fallback to clipboard
+                    loadClipboardText()
+                }
+            }
         }
     }
     

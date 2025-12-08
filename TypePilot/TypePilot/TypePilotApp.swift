@@ -17,17 +17,9 @@ struct TypePilotApp: App {
     }
     
     var body: some Scene {
-        // Main Window
-        Window("TypePilot", id: "main") {
-            TextTransformWindow(viewModel: AppContext.shared.getViewModel())
-        }
-        .windowStyle(.hiddenTitleBar)
-        .windowResizability(.contentSize)
-        .defaultPosition(.center)
-        
-        // Menu Bar Extra (for quick access)
+        // Menu Bar with dropdown window
         MenuBarExtra("TypePilot", systemImage: "text.bubble") {
-            MenuBarView(viewModel: AppContext.shared.getViewModel())
+            TextTransformWindow(viewModel: AppContext.shared.getViewModel())
         }
         .menuBarExtraStyle(.window)
     }

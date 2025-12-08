@@ -41,6 +41,11 @@ class AppViewModel: ObservableObject {
         }
     }
     
+    func getCachedText() -> String? {
+        defer { cachedSelectedText = nil } // Clear after use
+        return cachedSelectedText
+    }
+    
     func checkOllamaStatus() async {
         isOllamaAvailable = await llmService.isAvailable()
         if isOllamaAvailable {
