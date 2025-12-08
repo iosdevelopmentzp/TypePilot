@@ -31,7 +31,7 @@ struct TextTransformWindow: View {
             // Bottom Actions
             bottomActions
         }
-        .padding(16)
+        .padding(EdgeInsets(top: 8, leading: 16, bottom: 16, trailing: 16))
         .frame(width: 500, height: 600)
         .fixedSize()
         .onAppear {
