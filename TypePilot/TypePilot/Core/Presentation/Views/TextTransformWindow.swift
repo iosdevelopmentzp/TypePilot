@@ -35,6 +35,11 @@ struct TextTransformWindow: View {
         .frame(width: 500, height: 600)
         .fixedSize()
         .onAppear {
+            // Check Ollama status first
+            Task {
+                await viewModel.checkOllamaStatus()
+            }
+            
             // Capture selected text when window opens
             Task {
                 await viewModel.captureSelectedText()
