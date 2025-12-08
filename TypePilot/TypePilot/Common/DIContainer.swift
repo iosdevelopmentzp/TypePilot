@@ -34,7 +34,8 @@ class DIContainer {
     lazy var appViewModel: AppViewModel = {
         AppViewModel(
             transformTextUseCase: transformTextUseCase,
-            llmService: llmService
+            llmService: llmService,
+            textService: textService
         )
     }()
 }

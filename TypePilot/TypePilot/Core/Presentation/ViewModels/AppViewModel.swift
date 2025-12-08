@@ -19,10 +19,26 @@ class AppViewModel: ObservableObject {
     
     private let transformTextUseCase: ITransformTextUseCase
     private let llmService: ILLMService
+    private let textService: ITextService
     
-    init(transformTextUseCase: ITransformTextUseCase, llmService: ILLMService) {
+    // Cache selected text when menu bar is clicked
+    private var cachedSelectedText: String?
+    
+    init(transformTextUseCase: ITransformTextUseCase, llmService: ILLMService, textService: ITextService) {
         self.transformTextUseCase = transformTextUseCase
         self.llmService = llmService
+        self.textService = textService
+    }
+    
+    func captureSelectedText() async {
+        print("📸 AppViewModel: Capturing selected text before menu opens...")
+        do {
+            cachedSelectedText = try await textService.getSelectedText()
+            print("✅ AppViewModel: Cached text length: \(cachedSelectedText?.count ?? 0)")
+        } catch {
+            print("⚠️  AppViewModel: Could not cache text: \(error)")
+            cachedSelectedText = nil
+        }
     }
     
     func checkOllamaStatus() async {
@@ -48,12 +64,34 @@ class AppViewModel: ObservableObject {
         print("⚙️  AppViewModel: Starting transformation...")
         
         do {
-            let transformation = try await transformTextUseCase.execute(
+            // Use cached text if available (from menu click)
+            let textToTransform: String
+            if let cached = cachedSelectedText {
+                print("✅ AppViewModel: Using cached text from menu capture")
+                textToTransform = cached
+                cachedSelectedText = nil // Clear cache after use
+            } else {
+                print("⚠️  AppViewModel: No cached text, trying to get selection now...")
+                textToTransform = try await textService.getSelectedText()
+            }
+            
+            // Transform the text
+            let transformedText = try await llmService.transform(text: textToTransform, type: type)
+            
+            // Replace or copy
+            if shouldReplace {
+                try await textService.replaceSelectedText(with: transformedText)
+            } else {
+                try textService.copyToClipboard(transformedText)
+            }
+            
+            lastTransformation = TextTransformation(
+                originalText: textToTransform,
+                transformedText: transformedText,
                 type: type,
-                shouldReplace: shouldReplace
+                timestamp: Date()
             )
             
-            lastTransformation = transformation
             statusMessage = "Completed: \(type.rawValue)"
             print("✅ AppViewModel: Transformation completed successfully")
             

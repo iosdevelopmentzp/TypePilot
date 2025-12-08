@@ -25,6 +25,12 @@ struct MenuBarView: View {
         .task {
             await viewModel.checkOllamaStatus()
         }
+        .onAppear {
+            // Capture selected text when menu opens
+            Task {
+                await viewModel.captureSelectedText()
+            }
+        }
     }
     
     private var statusSection: some View {
